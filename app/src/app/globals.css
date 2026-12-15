@@ -1,0 +1,260 @@
+@import "tailwindcss";
+
+/* ─── Marlow design tokens ────────────────────────────────────────────
+   Paper, ink, one terracotta accent. Hairlines instead of shadows.     */
+@theme {
+  --color-paper: #f4f0e8;
+  --color-paper-deep: #ebe5d9;
+  --color-paper-raised: #f8f5ef;
+  --color-ink: #1b1916;
+  --color-ink-soft: #4a453e;
+  --color-ink-mute: #857e73;
+  --color-ink-faint: #aaa295;
+  --color-rule: #dad2c5;
+  --color-rule-strong: #b9af9f;
+  --color-accent: #9a4a2f;
+  --color-accent-deep: #7d3a23;
+  --color-accent-wash: #eedfd3;
+
+  --font-serif: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-quiet: cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-size: 15px;
+    line-height: 1.55;
+    min-height: 100dvh;
+  }
+  ::selection {
+    background: var(--color-accent-wash);
+    color: var(--color-ink);
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 1px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+}
+
+@layer components {
+  /* Small-caps label: tracked, tiny, uppercase sans. */
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-ink-mute);
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums lining-nums;
+    font-feature-settings: "tnum", "lnum";
+  }
+
+  /* Buttons: rectangular, hairline, quiet. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    height: 2.5rem;
+    padding: 0 1.25rem;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    border: 1px solid var(--color-ink);
+    transition:
+      background-color 220ms var(--ease-quiet),
+      color 220ms var(--ease-quiet),
+      border-color 220ms var(--ease-quiet);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .btn-primary {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-accent-deep);
+    border-color: var(--color-accent-deep);
+  }
+  .btn-secondary {
+    background: transparent;
+    color: var(--color-ink);
+    border-color: var(--color-rule-strong);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    border-color: var(--color-ink);
+  }
+  .btn-accent {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-paper);
+  }
+  .btn-accent:hover:not(:disabled) {
+    background: var(--color-accent-deep);
+    border-color: var(--color-accent-deep);
+  }
+
+  /* Text link with an animated hairline underline. */
+  .link {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition:
+      background-size 320ms var(--ease-quiet),
+      color 200ms var(--ease-quiet);
+    padding-bottom: 1px;
+  }
+  .link:hover,
+  .link[aria-current="page"] {
+    background-size: 100% 1px;
+  }
+  .link-underlined {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--color-rule-strong);
+    transition: text-decoration-color 200ms var(--ease-quiet);
+  }
+  .link-underlined:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* Form fields: bottom hairline only, like writing on a ruled sheet. */
+  .field {
+    display: block;
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--color-rule-strong);
+    padding: 0.55rem 0;
+    font-size: 15px;
+    color: var(--color-ink);
+    border-radius: 0;
+    transition: border-color 200ms var(--ease-quiet);
+    appearance: none;
+  }
+  .field::placeholder {
+    color: var(--color-ink-faint);
+  }
+  .field:hover {
+    border-color: var(--color-ink-mute);
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-ink);
+  }
+  textarea.field {
+    border: 1px solid var(--color-rule-strong);
+    padding: 0.75rem 0.85rem;
+    min-height: 7rem;
+    resize: vertical;
+    line-height: 1.6;
+  }
+  textarea.field:focus {
+    border-color: var(--color-ink);
+  }
+  select.field {
+    background-image: linear-gradient(45deg, transparent 50%, var(--color-ink-mute) 50%),
+      linear-gradient(135deg, var(--color-ink-mute) 50%, transparent 50%);
+    background-position:
+      calc(100% - 9px) 55%,
+      calc(100% - 4px) 55%;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 1.5rem;
+  }
+  input[type="file"].field {
+    border: 1px dashed var(--color-rule-strong);
+    padding: 1rem;
+    font-size: 13px;
+    color: var(--color-ink-soft);
+    cursor: pointer;
+  }
+  input[type="file"].field:hover {
+    border-color: var(--color-ink-mute);
+    background: var(--color-paper-raised);
+  }
+  input[type="file"]::file-selector-button {
+    font: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    margin-right: 1rem;
+    padding: 0.4rem 0.9rem;
+    background: transparent;
+    border: 1px solid var(--color-ink);
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+
+  /* Rows that respond softly on hover. */
+  .row-hover {
+    transition: background-color 200ms var(--ease-quiet);
+  }
+  .row-hover:hover {
+    background: var(--color-paper-raised);
+  }
+}
+
+/* Gentle entrance for page content. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 600ms var(--ease-quiet) both;
+}
+.rise-2 {
+  animation: rise 600ms 80ms var(--ease-quiet) both;
+}
+.rise-3 {
+  animation: rise 600ms 160ms var(--ease-quiet) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .rise-2,
+  .rise-3 {
+    animation: none;
+  }
+}

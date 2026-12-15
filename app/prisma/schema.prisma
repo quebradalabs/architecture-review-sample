@@ -1,0 +1,144 @@
+// Marlow data model.
+// SQLite has no enums, so status-like fields are strings; allowed values are
+// documented inline and enforced in src/lib/constants.ts.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Studio {
+  id        String    @id @default(cuid())
+  name      String
+  city      String?
+  createdAt DateTime  @default(now())
+  users     User[]
+  clients   Client[]
+  projects  Project[]
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  role         String // "STUDIO" | "CLIENT"
+  title        String? // e.g. "Principal" for studio members
+  studioId     String
+  studio       Studio    @relation(fields: [studioId], references: [id], onDelete: Cascade)
+  clientId     String?   @unique
+  client       Client?   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  createdAt    DateTime  @default(now())
+  sessions     Session[]
+}
+
+model Session {
+  id        String   @id // random token stored in an httpOnly cookie
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Client {
+  id        String    @id @default(cuid())
+  studioId  String
+  studio    Studio    @relation(fields: [studioId], references: [id], onDelete: Cascade)
+  name      String // the person, e.g. "Clara Vidal"
+  company   String? // household or company, e.g. "Vidal Residence"
+  email     String
+  phone     String?
+  createdAt DateTime  @default(now())
+  user      User?
+  invites   Invite[]
+  projects  Project[]
+
+  @@unique([studioId, email])
+}
+
+model Invite {
+  id         String    @id @default(cuid())
+  token      String    @unique
+  clientId   String
+  client     Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now())
+  acceptedAt DateTime?
+}
+
+model Project {
+  id          String     @id @default(cuid())
+  studioId    String
+  studio      Studio     @relation(fields: [studioId], references: [id], onDelete: Cascade)
+  clientId    String
+  client      Client     @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  name        String
+  reference   String // studio job number, e.g. "IM-2417"
+  location    String?
+  typology    String? // "Residence", "Restaurant interior", ...
+  phase       String // see PHASES in constants
+  status      String     @default("ACTIVE") // "ACTIVE" | "ON_HOLD" | "COMPLETED"
+  summary     String?
+  coverStyle  Int        @default(0) // index into the geometric cover compositions
+  startedAt   DateTime   @default(now())
+  createdAt   DateTime   @default(now())
+  proposals   Proposal[]
+  files       File[]
+  invoices    Invoice[]
+
+  @@index([studioId])
+  @@index([clientId])
+}
+
+model Proposal {
+  id           String    @id @default(cuid())
+  projectId    String
+  project      Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title        String
+  description  String
+  status       String    @default("PENDING") // "PENDING" | "APPROVED" | "CHANGES_REQUESTED"
+  sentAt       DateTime  @default(now())
+  respondedAt  DateTime?
+  responseNote String?
+  respondedBy  String?
+  files        File[]
+
+  @@index([projectId])
+}
+
+model File {
+  id          String    @id @default(cuid())
+  projectId   String
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  proposalId  String?
+  proposal    Proposal? @relation(fields: [proposalId], references: [id], onDelete: SetNull)
+  name        String
+  mimeType    String
+  size        Int
+  storageKey  String    @unique // path relative to storage/uploads
+  category    String    @default("Document") // "Drawing" | "Document" | "Specification" | "Image"
+  uploadedAt  DateTime  @default(now())
+
+  @@index([projectId])
+}
+
+model Invoice {
+  id          String    @id @default(cuid())
+  projectId   String
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  number      String
+  description String
+  amountCents Int
+  currency    String    @default("EUR")
+  issuedAt    DateTime  @default(now())
+  dueAt       DateTime
+  status      String    @default("UNPAID") // "UNPAID" | "PAID"
+  paidAt      DateTime?
+
+  @@index([projectId])
+}
