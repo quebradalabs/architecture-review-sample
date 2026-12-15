@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{project}} · Architecture review · Quebrada Labs</title>
+<style>
+@font-face { font-family: "Bricolage"; src: url("assets/fonts/BricolageGrotesque-Variable.ttf"); font-weight: 200 800; font-stretch: 75% 100%; }
+@font-face { font-family: "Inter"; src: url("assets/fonts/Inter-Variable.ttf"); font-weight: 100 900; }
+@font-face { font-family: "JBMono"; src: url("assets/fonts/JetBrainsMono-Variable.ttf"); font-weight: 100 800; }
+
+:root {
+  --ink: #0F2A3D; --foam: #F4F1EA; --sea: #1F7A8C; --rock: #5A6B78; --spray: #7FC8C2;
+  --paper: #FBFAF6; --rule: #D9D4C7; --wash: #EEEAE0;
+  --critical: #A8402E; --high: #B26A12; --medium: #1F7A8C; --low: #5A6B78;
+  --gutter: 34mm;
+}
+
+@page {
+  size: A4;
+  margin: 20mm 18mm 22mm 18mm;
+  background: var(--paper);
+  @bottom-left {
+    content: "Quebrada Labs  ·  {{project}}  ·  Architecture review";
+    font: 500 7pt "JBMono"; letter-spacing: .04em; color: var(--rock); vertical-align: top; padding-top: 6mm;
+  }
+  @bottom-right {
+    content: counter(page, decimal-leading-zero);
+    font: 500 7pt "JBMono"; color: var(--ink); vertical-align: top; padding-top: 6mm;
+  }
+}
+@page cover { margin: 0; background: var(--foam); @bottom-left { content: none; } @bottom-right { content: none; } }
+
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  margin: 0; color: var(--ink); background: var(--paper);
+  font: 400 9.4pt/1.58 "Inter"; font-feature-settings: "ss01", "cv11", "tnum" 0;
+  font-optical-sizing: auto; hyphens: manual; text-rendering: geometricPrecision;
+}
+
+/* ---------- cover ---------- */
+.cover { page: cover; position: relative; width: 210mm; height: 297mm; overflow: hidden; background: var(--foam); break-after: page; }
+.cover .contours { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .55; }
+.cover .veil { position: absolute; left: 0; right: 0; bottom: 0; height: 128mm; background: linear-gradient(to bottom, rgba(244,241,234,0), var(--foam) 38%); }
+.cover .brand { position: absolute; top: 20mm; left: 20mm; display: flex; align-items: center; gap: 4mm; }
+.cover .brand svg { width: 17mm; height: auto; }
+.cover .brand span { font: 600 11pt "Bricolage"; letter-spacing: -.01em; }
+.cover .tag { position: absolute; top: 21.5mm; right: 20mm; font: 500 7pt "JBMono"; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); border: .6pt solid var(--ink); padding: 1.6mm 2.6mm 1.4mm; }
+.cover .titles { position: absolute; left: 20mm; right: 20mm; bottom: 74mm; }
+.cover .eyebrow { font: 500 7.6pt "JBMono"; letter-spacing: .16em; text-transform: uppercase; color: var(--sea); margin: 0 0 7mm; }
+.cover h1 { font: 700 76pt/0.9 "Bricolage"; font-variation-settings: "opsz" 96; letter-spacing: -.035em; margin: 0; }
+.cover .subtitle { font: 400 15pt/1.35 "Bricolage"; font-variation-settings: "opsz" 24; color: var(--ink); margin: 7mm 0 0; max-width: 128mm; }
+.cover .facts { position: absolute; left: 20mm; right: 20mm; bottom: 24mm; display: grid; grid-template-columns: 1.25fr 1fr 1fr 1fr; border-top: .8pt solid var(--ink); padding-top: 4mm; }
+.cover .facts dt { font: 500 6.6pt "JBMono"; letter-spacing: .12em; text-transform: uppercase; color: var(--rock); margin-bottom: 1.6mm; }
+.cover .facts dd { margin: 0; font: 500 9pt/1.4 "Inter"; }
+.cover .note { position: absolute; left: 20mm; right: 20mm; bottom: 12mm; font: 400 7pt "Inter"; color: var(--rock); }
+
+/* ---------- body ---------- */
+main { padding-left: var(--gutter); }
+h1, h2, h3, h4 { font-family: "Bricolage"; color: var(--ink); font-weight: 650; letter-spacing: -.015em; break-after: avoid; }
+main > h2 { counter-increment: sec; display: grid; grid-template-columns: var(--gutter) 1fr; align-items: baseline; margin: 0 0 6mm calc(-1 * var(--gutter)); font-size: 19pt; line-height: 1.15; padding-top: 4.5mm; border-top: .8pt solid var(--ink); font-variation-settings: "opsz" 36; }
+main > h2::before { content: counter(sec, decimal-leading-zero); font: 500 8pt "JBMono"; letter-spacing: .06em; color: var(--sea); }
+main > h2.unnumbered { counter-increment: none; }
+main > h2.unnumbered::before { content: ""; }
+.page-break { break-before: page; height: 0; }
+h3 { font-size: 11.5pt; line-height: 1.3; margin: 7mm 0 2.4mm; font-variation-settings: "opsz" 18; }
+h4 { font: 500 7pt "JBMono"; letter-spacing: .12em; text-transform: uppercase; color: var(--rock); margin: 5mm 0 1.6mm; }
+p { margin: 0 0 3mm; orphans: 3; widows: 3; }
+p.lede { font: 400 13pt/1.45 "Bricolage"; font-variation-settings: "opsz" 18; letter-spacing: -.005em; margin-bottom: 6mm; }
+strong { font-weight: 600; }
+a { color: var(--sea); text-decoration: none; }
+ul, ol { margin: 0 0 3mm; padding-left: 4.6mm; }
+li { margin-bottom: 1.2mm; }
+li::marker { color: var(--sea); }
+ol li::marker { font: 500 8pt "JBMono"; }
+hr { border: 0; border-top: .5pt solid var(--rule); margin: 6mm 0; }
+
+code { font: 450 0.86em "JBMono"; background: var(--wash); padding: .2mm 1mm; border-radius: 1pt; }
+pre { font: 400 7.4pt/1.55 "JBMono"; background: var(--ink); color: #E9E5DA; padding: 4mm 4.6mm; margin: 2mm 0 4mm; border-radius: 1.5pt; white-space: pre-wrap; break-inside: avoid; }
+pre code { background: none; padding: 0; font: inherit; color: inherit; }
+
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 5mm; font-size: 8.4pt; line-height: 1.45; font-variant-numeric: tabular-nums; }
+thead th { font: 500 6.6pt "JBMono"; letter-spacing: .1em; text-transform: uppercase; color: var(--rock); text-align: left; padding: 0 3mm 1.8mm 0; border-bottom: .8pt solid var(--ink); }
+tbody td { padding: 2.1mm 3mm 2.1mm 0; border-bottom: .5pt solid var(--rule); vertical-align: top; }
+tbody tr { break-inside: avoid; }
+td:first-child, td:last-child { white-space: nowrap; }
+h3 code { font-size: .8em; }
+table.wide { width: calc(100% + var(--gutter)); margin-left: calc(-1 * var(--gutter)); }
+
+.chip { display: inline-block; font: 600 6.3pt/1 "JBMono"; letter-spacing: .1em; text-transform: uppercase; padding: 1.1mm 1.7mm .9mm; border-radius: 1pt; border: .6pt solid currentColor; white-space: nowrap; vertical-align: .3mm; }
+.chip-critical { color: var(--foam); background: var(--critical); border-color: var(--critical); }
+.chip-high { color: var(--high); }
+.chip-medium { color: var(--medium); }
+.chip-low { color: var(--low); }
+
+.finding { border-top: .8pt solid var(--ink); padding-top: 3mm; margin: 0 0 7mm; }
+.finding header { display: flex; align-items: center; gap: 2.4mm; break-after: avoid; }
+.finding .fid { font: 600 7.4pt "JBMono"; letter-spacing: .04em; }
+.finding .meta { margin-left: auto; font: 500 6.6pt "JBMono"; letter-spacing: .1em; text-transform: uppercase; color: var(--rock); }
+.finding h3 { margin: 2.4mm 0 3mm; font-size: 12.5pt; }
+.finding h4:first-of-type { margin-top: 3mm; }
+
+.callout { border-left: 2pt solid var(--sea); background: #E6EEEC; padding: 3.4mm 4.4mm .6mm; margin: 2mm 0 5mm; break-inside: avoid; }
+.callout p { margin-bottom: 2.6mm; }
+
+figure { margin: 3mm 0 6mm; break-inside: avoid; }
+figure img, figure svg { width: 100%; height: auto; display: block; border: .5pt solid var(--rule); }
+figcaption { font: 500 6.8pt "JBMono"; letter-spacing: .06em; color: var(--rock); margin-top: 2mm; text-transform: uppercase; }
+figure.wide { margin-left: calc(-1 * var(--gutter)); }
+
+.scores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 2mm 0 6mm; border-top: .8pt solid var(--ink); }
+.score { padding: 3mm 3mm 3.4mm 0; border-bottom: .5pt solid var(--rule); break-inside: avoid; }
+.score .name { font: 500 6.6pt "JBMono"; letter-spacing: .12em; text-transform: uppercase; color: var(--rock); display: flex; align-items: center; gap: 1.6mm; }
+.score .grade { font: 650 20pt/1.1 "Bricolage"; margin: 1.4mm 0 1mm; }
+.score .why { font-size: 8pt; line-height: 1.45; color: var(--ink); }
+.dot { width: 2.2mm; height: 2.2mm; border-radius: 50%; display: inline-block; }
+.dot.red { background: var(--critical); } .dot.amber { background: var(--high); } .dot.green { background: var(--sea); }
+
+.toc { list-style: none; padding: 0; margin: 2mm 0 0; counter-reset: toc; }
+.toc li { display: flex; gap: 4mm; padding: 2.2mm 0; border-bottom: .5pt solid var(--rule); counter-increment: toc; font-size: 10pt; margin: 0; }
+.toc li::before { content: counter(toc, decimal-leading-zero); font: 500 8pt "JBMono"; color: var(--sea); padding-top: .6mm; width: 8mm; }
+.toc li span { margin-left: auto; font: 500 8pt "JBMono"; color: var(--rock); }
+</style>
+</head>
+<body>
+<section class="cover">
+  <img class="contours" src="assets/contours-sea.svg" alt="">
+  <div class="veil"></div>
+  <div class="brand">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="40 50 640 330" aria-hidden="true"><g fill="none" stroke="#0F2A3D" stroke-width="44" stroke-linecap="round"><path d="M 270.5 285.5 A 120 120 0 1 1 270.5 115.5"/><circle cx="445" cy="200" r="120"/><path d="M 445 320 C 495 320, 520 296, 556 296 S 612 330, 648 312"/></g></svg>
+    <span>Quebrada Labs</span>
+  </div>
+  <div class="tag">{{tag}}</div>
+  <div class="titles">
+    <p class="eyebrow">{{eyebrow}}</p>
+    <h1>{{project}}</h1>
+    <p class="subtitle">{{subtitle}}</p>
+  </div>
+  <dl class="facts">
+    <div><dt>Prepared for</dt><dd>{{client}}</dd></div>
+    <div><dt>Revision</dt><dd>{{revision}}</dd></div>
+    <div><dt>Delivered</dt><dd>{{date}}</dd></div>
+    <div><dt>Package</dt><dd>{{package}}</dd></div>
+  </dl>
+  <p class="note">{{note}}</p>
+</section>
+<main>
+{{body}}
+</main>
+</body>
+</html>

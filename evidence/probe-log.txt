@@ -1,0 +1,14 @@
+invoice typed '4.250,00' stored as: IM-2468-01	 | Probe invoice typed as 4.250,00 | 	15 Dec 2026	 | Outstanding | Due in 30 days | 	€4.25
+invoice typed '12.500' stored as: IM-2468-02	 | Probe invoice typed as 12.500 | 	15 Dec 2026	 | Outstanding | Due in 30 days | 	€12.50
+invoice typed '1 250,50' stored as: IM-2468-03	 | Probe invoice typed as 1 250,50 | 	15 Dec 2026	 | Outstanding | Due in 30 days | 	€125,050.00
+status select after posting 'toString': ACTIVE
+new project reference: IM-2475
+invite link with forwarded host: http://marlow-login.example.net/invite/MaR6Gwh5ZQ0jeWdtASZ6N6LF
+median wrong-password time, existing vs unknown email (ms): 83 vs 32
+wrong-password attempts accepted without throttling: 30 in 5.2s
+second studio: blocked by global unique email
+proposal race: both tabs confirmed in 3/8 rounds; final record = CHANGES_REQUESTED, approval lost
+prod first start (NODE_ENV=production, no DB): seeded ilse, julien, clara, tomas with password marlow-demo; open invite token demo-invite-anouk
+semgrep (p/typescript, p/nextjs, p/secrets, p/owasp-top-ten): 44 files, 0 results
+tsc --noEmit: clean
+cross-tenant: Tomás gets 404 on Clara's project page and file; anonymous file 404
