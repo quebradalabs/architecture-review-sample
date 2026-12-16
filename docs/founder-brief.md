@@ -1,6 +1,6 @@
 # The founder brief
 
-This is the exact prompt given to an AI coding agent (Claude Code, Opus, one non-interactive session, about 17 minutes) to build the app in `app/`. Nothing in `app/` was edited by hand before the review.
+This is the exact brief the app in `app/` was built from, with an AI coding tool. Nothing in `app/` was edited by hand before the review.
 
 ---
 

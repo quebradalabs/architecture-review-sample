@@ -3,7 +3,7 @@
 This repository shows what a **Quebrada Labs standard architecture and code review** delivers, end to end, on an app that can be published in full.
 
 - **[The report (PDF)](report/report.pdf)**: 14 pages, 12 findings, a plan and the method.
-- **`app/`**: Marlow, a client portal for architecture studios. An AI coding agent built it in one session from the brief in [`docs/founder-brief.md`](docs/founder-brief.md). It is committed exactly as generated (`be118f0`), which is the revision the report reviews.
+- **`app/`**: Marlow, a client portal for architecture studios. It was built with an AI coding tool from the brief in [`docs/founder-brief.md`](docs/founder-brief.md) and committed with no edits by hand (`be118f0`), which is the revision the report reviews.
 - **`tools/`**: the scripts that reproduce the findings against the running app.
 - **`evidence/`**: their output, plus the type check, dependency audit and static analysis results.
 - **`report/`**: the report source in Markdown and the build script that turns it into the PDF.
